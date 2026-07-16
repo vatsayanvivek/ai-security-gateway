@@ -8,9 +8,19 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-# Hardened runtime: non-root user, no shell needed at runtime
-RUN groupadd -r gateway && useradd -r -g gateway gateway \
+# Hardened runtime: non-root user, no shell needed at runtime.
+# /app/data is the SQLite data directory — created and owned by the
+# gateway user at build time. Named Docker volumes are created
+# root-owned by default, so mounting one directly at a path this
+# non-root user needs to write to (e.g. bare "/data") fails with
+# "unable to open database file". Mounting the volume at /app/data
+# instead means it inherits this directory's ownership.
+RUN mkdir -p /app/data \
+    && groupadd -r gateway && useradd -r -g gateway gateway \
     && chown -R gateway:gateway /app
+
+ENV PYTHONUNBUFFERED=1
+
 USER gateway
 
 EXPOSE 8000

@@ -35,7 +35,7 @@ def _bootstrap_admin_key() -> None:
                 )
                 db.add(record)
                 db.commit()
-                print("\n[gateway] Using ADMIN_MASTER_KEY from environment.\n")
+                print("\n[gateway] Using ADMIN_MASTER_KEY from environment.\n", flush=True)
             else:
                 raw_key, _ = create_virtual_key(
                     db, team_name="admin", rate_limit_rpm=1000,
@@ -47,7 +47,8 @@ def _bootstrap_admin_key() -> None:
                     " No admin key configured — generated one for this session:\n"
                     f"   ADMIN KEY: {raw_key}\n"
                     " Save it now. Use it to create team keys via POST /admin/keys.\n"
-                    "==================================================================\n"
+                    "==================================================================\n",
+                    flush=True,
                 )
     finally:
         db.close()
@@ -66,8 +67,7 @@ app = FastAPI(
         "for LLM traffic: virtual API keys, PII redaction, prompt-injection "
         "scoring, multi-provider routing, and an immutable audit trail — "
         "sitting in front of Bedrock, local Ollama models, or any other "
-        "provider. Not affiliated with any employer; built as an independent "
-        "open-source reference architecture."
+        "provider."
     ),
     version="0.1.0",
     lifespan=lifespan,

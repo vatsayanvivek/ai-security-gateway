@@ -4,13 +4,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: sqlite:////data/gateway.db
+      DATABASE_URL: sqlite:////app/data/gateway.db
       OLLAMA_BASE_URL: http://ollama:11434
       BEDROCK_MODE: mock
       INJECTION_BLOCK_THRESHOLD: "70"
       INJECTION_FLAG_THRESHOLD: "35"
     volumes:
-      - gateway_data:/data
+      - gateway_data:/app/data
     depends_on:
       - ollama
     restart: unless-stopped
