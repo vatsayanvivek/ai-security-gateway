@@ -1,0 +1,28 @@
+services:
+  gateway:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////data/gateway.db
+      OLLAMA_BASE_URL: http://ollama:11434
+      BEDROCK_MODE: mock
+      INJECTION_BLOCK_THRESHOLD: "70"
+      INJECTION_FLAG_THRESHOLD: "35"
+    volumes:
+      - gateway_data:/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  gateway_data:
+  ollama_models:
