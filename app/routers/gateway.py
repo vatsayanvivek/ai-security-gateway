@@ -102,12 +102,30 @@ async def chat_completions(
     except ValueError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc))
 
-    completion = await provider.complete(
-        model=model_name,
-        messages=redacted_messages,
-        max_tokens=body.max_tokens or 512,
-        temperature=body.temperature or 0.7,
-    )
+    try:
+        completion = await provider.complete(
+            model=model_name,
+            messages=redacted_messages,
+            max_tokens=body.max_tokens or 512,
+            temperature=body.temperature or 0.7,
+        )
+    except Exception as exc:
+        write_audit_log(
+            db, key.team_name, key.key_prefix, provider.name, body.model, "PROVIDER_ERROR",
+            sorted(all_entities), injection.score, injection.decision != "ALLOW",
+            combined_text, int((time.perf_counter() - start) * 1000), 0.0,
+        )
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "error": "provider_error",
+                "reason": str(exc),
+                "hint": (
+                    f"Check that the '{provider.name}' provider is reachable "
+                    f"and that model '{model_name}' is available."
+                ),
+            },
+        )
 
     # 7. Output-side scan
     output_scan = scan_output(completion.content)

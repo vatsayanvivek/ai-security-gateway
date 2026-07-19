@@ -110,3 +110,22 @@ def test_bedrock_mock_mode_works_without_aws_credentials(client, team_key):
     )
     assert resp.status_code == 200
     assert "MOCK BEDROCK RESPONSE" in resp.json()["content"]
+
+
+def test_provider_failure_returns_clean_json_502(client, team_key, monkeypatch):
+    """Provider errors must return clean JSON 502, never a plain-text 500."""
+    async def failing_complete(self, model, messages, max_tokens, temperature):
+        raise RuntimeError("connection refused — model not running")
+
+    monkeypatch.setattr("app.providers.ollama_provider.OllamaProvider.complete", failing_complete)
+
+    resp = client.post(
+        "/v1/chat/completions",
+        headers={"Authorization": f"Bearer {team_key}"},
+        json={"model": "ollama/llama3.2", "messages": [{"role": "user", "content": "Hello"}]},
+    )
+    assert resp.status_code == 502
+    body = resp.json()
+    assert "detail" in body
+    assert body["detail"]["error"] == "provider_error"
+    assert "hint" in body["detail"]

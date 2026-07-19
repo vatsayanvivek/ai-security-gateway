@@ -10,6 +10,7 @@ gives a live, readable feed during a demo.
 import json
 import sys
 import datetime as dt
+from datetime import timezone
 
 from sqlalchemy.orm import Session
 
@@ -49,7 +50,7 @@ def write_audit_log(
     print(
         json.dumps(
             {
-                "ts": dt.datetime.utcnow().isoformat(),
+                "ts": dt.datetime.now(timezone.utc).isoformat(),
                 "team": team_name,
                 "key": key_prefix,
                 "provider": provider,

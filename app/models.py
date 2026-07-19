@@ -8,6 +8,7 @@ AuditLog    — one immutable row per request: what was checked, what was
 """
 
 import datetime as dt
+from datetime import timezone
 
 from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, Text
 
@@ -28,14 +29,14 @@ class VirtualKey(Base):
     budget_limit_usd = Column(Float, default=5.00)
     budget_used_usd = Column(Float, default=0.0)
 
-    created_at = Column(DateTime, default=dt.datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: dt.datetime.now(timezone.utc))
 
 
 class AuditLog(Base):
     __tablename__ = "audit_log"
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(DateTime, default=dt.datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: dt.datetime.now(timezone.utc), index=True)
 
     team_name = Column(String, index=True)
     key_prefix = Column(String)
